@@ -66,7 +66,47 @@ What it checks:
 
 `npm test` proves the checker fails those rules on purpose, including `packs/sample/examples/bad/BookingForm.tsx`. Ambiguous glossary words (`room`, `order`, `admin`, `delete`, `remove`) are Gate 2 and must not fail Gate 1.
 
-`npm run harness:review` and `npm run harness:learn` are Milestone 3 stubs. They print help and do not change rules.
+## Gate 2 review
+
+Inspect the zero-history packet without an API key:
+
+```bash
+npm run harness:review -- --dry-run
+```
+
+That writes `harness-report/review-bundle.json` and `harness-report/review-prompt.md`. The packet contains only the active pack's `rules.md`, `ux.md`, `brief.md`, the git diff, and the screenshots in `harness-report/screenshots/`.
+
+Run it against a model after Gate 1 has rendered those screenshots:
+
+```bash
+export HARNESS_REVIEW_API_KEY="..."          # or OPENAI_API_KEY / ANTHROPIC_API_KEY
+export HARNESS_REVIEW_MODEL="gpt-4o"         # optional
+export HARNESS_REVIEW_BASE_URL="https://..." # optional OpenAI-compatible gateway
+npm run harness:review
+```
+
+Set `HARNESS_REVIEW_PROVIDER=anthropic` when the key should call Anthropic. The command writes `harness-report/review.json` and `review.md` with `verdict` of `pass` or `fail` and findings (`ruleId`, `severity`, `route`, `viewport`, `issue`, `fixHint`).
+
+Two failed reviews are the limit (`maxRetries: 2` in `harness-report/review-state.json`). The next run does not call the model. It tells you to escalate to a human. `npm run harness:review -- --reset` clears that counter only after a person wants another attempt.
+
+## Learning proposals
+
+`harness:learn` turns one approved finding into a pack proposal. It never merges to `main`.
+
+```bash
+npm run harness:learn -- --dry-run \
+  --kind rule \
+  --id R8 \
+  --title "Keep the total beside the action" \
+  --rule "You must show the full total beside the single primary action." \
+  --why "People abandon the form when the price appears later." \
+  --break-when "A custom quote says the price is confirmed within 24 hours." \
+  --source-pr "#123"
+```
+
+`--kind` is `rule`, `ux`, `forbidden`, or `example`. `--dry-run` writes `harness-report/learning-proposal.md` and leaves the pack untouched. The proposal includes a `Source:` line for the PR you pass.
+
+Omit `--dry-run` only when the working tree is clean. The command then creates `harness-learning/<slug>`, writes the pack edit, and adds a log under `packs/<name>/learnings/`. Add `--open-pr` to push that branch and open a draft PR with `gh pr create --draft`. A design owner merges it. The harness does not.
 
 ## Swap in a private pack
 
@@ -95,12 +135,15 @@ What it checks:
 | `npm test` | Checker fixtures, including known failures |
 | `npm run harness:context -- <topic>` | Print one pack doc |
 | `npm run harness:check` | Gate 1 |
-| `npm run harness:review` | Milestone 3 stub |
-| `npm run harness:learn` | Milestone 3 stub |
+| `npm run harness:review -- --dry-run` | Assemble the Gate 2 bundle without a model |
+| `npm run harness:review` | Gate 2 live review, max 2 failed retries |
+| `npm run harness:learn -- --dry-run ...` | Preview a pack proposal with its source PR |
 
 ## Continuous integration
 
-`.github/workflows/harness.yml` installs dependencies, runs `npm test`, `npm run build`, and `npm run harness:check` on pull requests. It uploads `harness-report/` (including screenshots) as an artifact and posts the pass/fail summary table on the PR.
+`.github/workflows/harness.yml` installs dependencies, fetches `main`, and on pull requests runs `npm test`, `npm run build`, `npm run harness:check`, and `npm run harness:review -- --dry-run`. It uploads `harness-report/` (screenshots, the review bundle, and the prompt) as an artifact and posts the Gate 1 summary table on the PR.
+
+`.github/CODEOWNERS` gives `/packs/` to `@bestofyasi`. On a fork, change that login to your design owner.
 
 The browser step needs Chromium: `npx playwright install chromium`.
 

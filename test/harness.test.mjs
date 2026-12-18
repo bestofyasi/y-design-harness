@@ -97,11 +97,13 @@ test('context, review, and learn commands', () => {
 
   const review = run(['review', '--help']);
   assert.equal(review.status, 0, review.output);
-  assert.match(review.output, /Milestone 3/);
+  assert.match(review.output, /--dry-run/);
+  assert.match(review.output, /maxRetries: 2/);
 
-  const learn = run(['learn']);
+  const learn = run(['learn', '--help']);
   assert.equal(learn.status, 0, learn.output);
-  assert.match(learn.output, /Milestone 3/);
+  assert.match(learn.output, /--dry-run/);
+  assert.match(learn.output, /--source-pr/);
   assert.match(learn.output, /npm run harness:check/);
 });
 

@@ -13,8 +13,8 @@ A task is not complete until \`npm run harness:check\` passes.
 
 context    Load just the pack doc you need (design, rules, ux, brief, tokens, templates, patterns, examples).
 check      Gate 1: static rules, TypeScript, and headless browser checks.
-review     Milestone 3 stub. Human review of screenshots and pack rules.
-learn      Milestone 3 stub. Turn accepted review notes into candidate rules.
+review     Gate 2: fresh-context review of rules, ux, brief, diff, and screenshots.
+learn      Propose a human-approved pack change. Never merges by itself.
 
 The engine reads harness.config.json and stays free of brand copy.
 Product rules, tokens, and UX live in the pack that config points at.
@@ -36,39 +36,22 @@ Full check writes harness-report/report.json, harness-report/report.md,
 and screenshots under harness-report/screenshots/.
 `;
 
-const REVIEW_HELP = `Usage: node engine/cli.mjs review [options]
-
-Gate 2 review stub.
-
-Options:
-  --help    Show this help.
-
-Milestone 3 will build a review packet from harness-report screenshots,
-pack rules marked for a human, and glossary terms that are too ambiguous
-to lint automatically. This command does not score screens or edit rules.
-
-A task is not complete until \`npm run harness:check\` passes.
-`;
-
-const LEARN_HELP = `Usage: node engine/cli.mjs learn [options]
-
-Rule-learning stub.
-
-Options:
-  --help    Show this help.
-
-Milestone 3 will turn accepted review notes into candidate pack rules for
-a person to edit and merge. This command does not change rules, tokens, or code.
-
-A task is not complete until \`npm run harness:check\` passes.
-`;
-
 async function main() {
-  const { command, positionals, options } = parseArgs(process.argv.slice(2));
-  if (!command || command === 'help' || (options.help && command === 'help')) {
+  const argv = process.argv.slice(2);
+  const command = argv[0];
+  if (!command || command === 'help' || command === '--help' || command === '-h') {
     console.log(HELP.trim());
     return 0;
   }
+  if (command === 'review') {
+    const { runReview } = await import('./reviewer/run.mjs');
+    return runReview({ start: process.cwd(), argv: argv.slice(1) });
+  }
+  if (command === 'learn') {
+    const { runLearn } = await import('./learn/run.mjs');
+    return runLearn({ start: process.cwd(), argv: argv.slice(1) });
+  }
+  const { positionals, options } = parseArgs(argv);
   if (command === 'context') {
     if (options.help) {
       console.log(HELP.trim());
@@ -86,14 +69,6 @@ async function main() {
     }
     const { runCheck } = await import('./checks/run.mjs');
     return runCheck({ start: process.cwd(), options });
-  }
-  if (command === 'review') {
-    console.log(REVIEW_HELP.trim());
-    return 0;
-  }
-  if (command === 'learn') {
-    console.log(LEARN_HELP.trim());
-    return 0;
   }
   console.error(`Unknown command "${command}".\n\n${HELP.trim()}`);
   return 2;

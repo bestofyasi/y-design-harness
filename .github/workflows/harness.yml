@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch main for the review diff
+        run: git fetch origin main
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -35,6 +38,9 @@ jobs:
 
       - name: Harness check
         run: npm run harness:check
+
+      - name: Review dry run
+        run: npm run harness:review -- --dry-run
 
       - name: Upload harness report
         if: always()
