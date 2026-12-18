@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "scope": "pack",
+  "notExportedComponents": [
+    {
+      "name": "Box",
+      "fixHint": "Use semantic HTML (<section>, <div>, <article>) with Tailwind spacing tokens instead of importing Box."
+    },
+    {
+      "name": "Flex",
+      "fixHint": "Use semantic HTML with Tailwind flex utilities instead of importing Flex."
+    },
+    {
+      "name": "VStack",
+      "fixHint": "Use Stack from src/components/Stack or a semantic element with flex-col gap-4."
+    },
+    {
+      "name": "HStack",
+      "fixHint": "Use Stack direction='horizontal' from src/components/Stack or flex gap-3."
+    },
+    {
+      "name": "GlassCard",
+      "fixHint": "Use Panel from src/components/Panel (solid surface + 1px border)."
+    }
+  ],
+  "forbiddenPropCombos": [
+    {
+      "component": "Button",
+      "props": {
+        "variant": "primary",
+        "size": "xs"
+      },
+      "message": "Primary buttons must not be size='xs' (fails 44px minimum tap target).",
+      "fixHint": "Use size='md' or size='lg' for primary actions."
+    },
+    {
+      "component": "Button",
+      "props": {
+        "variant": "danger",
+        "tone": "positive"
+      },
+      "message": "Conflicting Button props: variant='danger' with tone='positive'.",
+      "fixHint": "Remove tone='positive' on destructive buttons."
+    },
+    {
+      "component": "Input",
+      "props": {
+        "hideLabel": true
+      },
+      "message": "Inputs must always show a visible label.",
+      "fixHint": "Remove hideLabel and pass a visible label string."
+    }
+  ],
+  "glossaryLint": [
+    {
+      "bannedTerm": "\\bvenue\\b",
+      "preferredTerm": "studio",
+      "caseInsensitive": true,
+      "fixHint": "Use 'studio' instead of 'venue' (see packs/sample/ux.md Domain Glossary)."
+    },
+    {
+      "bannedTerm": "\\bfacility\\b",
+      "preferredTerm": "studio",
+      "caseInsensitive": true,
+      "fixHint": "Use 'studio' instead of 'facility' (see packs/sample/ux.md Domain Glossary)."
+    },
+    {
+      "bannedTerm": "\\breservation\\b",
+      "preferredTerm": "booking",
+      "caseInsensitive": true,
+      "fixHint": "Use 'booking' instead of 'reservation' (see packs/sample/ux.md Domain Glossary)."
+    },
+    {
+      "bannedTerm": "\\bticket\\b",
+      "preferredTerm": "booking",
+      "caseInsensitive": true,
+      "fixHint": "Use 'booking' instead of 'ticket' (see packs/sample/ux.md Domain Glossary)."
+    },
+    {
+      "bannedTerm": "\\bvendor\\b",
+      "preferredTerm": "host",
+      "caseInsensitive": true,
+      "fixHint": "Use 'host' instead of 'vendor' (see packs/sample/ux.md Domain Glossary)."
+    },
+    {
+      "bannedTerm": "\\bluxury\\b",
+      "preferredTerm": "specific material or daylight detail",
+      "caseInsensitive": true,
+      "fixHint": "Drop the word 'luxury' and describe a concrete detail instead (see packs/sample/brief.md)."
+    }
+  ]
+}

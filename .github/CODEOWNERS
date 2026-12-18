@@ -1,0 +1,4 @@
+# Design packs have one owner. That person reviews every change under /packs/.
+# On a fork, replace @bestofyasi with your design owner's GitHub login.
+# Example: /packs/ @your-design-owner
+/packs/ @bestofyasi
