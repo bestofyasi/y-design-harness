@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://y-design-harness.local/schemas/banned.schema.json",
+  "title": "Engine banned rules",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "version": { "type": "string" },
+    "scope": { "type": "string" },
+    "description": { "type": "string" },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "patternType", "message", "fixHint"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["error", "warning"] },
+          "patternType": { "enum": ["regex", "ast", "dom"] },
+          "pattern": { "type": "string" },
+          "selector": { "type": "string" },
+          "maxCount": { "type": "number" },
+          "message": { "type": "string" },
+          "fixHint": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "patternType": { "const": "regex" } } },
+            "then": { "required": ["pattern"] }
+          },
+          {
+            "if": { "properties": { "patternType": { "const": "ast" } } },
+            "then": { "required": ["selector"] }
+          },
+          {
+            "if": { "properties": { "patternType": { "const": "dom" } } },
+            "then": { "required": ["selector"] }
+          }
+        ]
+      }
+    }
+  }
+}

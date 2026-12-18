@@ -1,2 +1,115 @@
 # y-design-harness
-A reusable design harness template for AI-assisted product design: plug in your own design system and UX context, run automated UI and UX checks, and evolve rules through human-reviewed PRs.
+
+A reusable, community-shareable design harness for AI coding agents. The engine in `engine/` checks UI against a swappable pack. The sample pack, `packs/sample`, is a small daylight-studio booking app called Fieldhouse. Swap that pack for your own product without putting brand names into the engine.
+
+A task is not complete until `npm run harness:check` passes.
+
+## Quick start
+
+```bash
+git clone https://github.com/bestofyasi/y-design-harness.git
+cd y-design-harness
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+The app serves `http://localhost:4173`.
+
+| Route | What you should see |
+|---|---|
+| `/` | Landing page, one primary action: Check times & book |
+| `/book` | Booking form with a live total |
+| `/book?state=loading` | Skeletons and a disabled submit button |
+| `/book?state=empty` | Empty state and one recovery action |
+| `/book?state=error` | Preserved fields, inline errors, danger notice |
+| `/book?state=success` | Confirmation `FH-2048` and a secondary action |
+
+## Ask for docs just in time
+
+Pack docs stay out of the agent prompt until a task needs them.
+
+```bash
+npm run harness:context -- list
+npm run harness:context -- design
+npm run harness:context -- rules
+npm run harness:context -- ux
+npm run harness:context -- brief
+npm run harness:context -- tokens
+npm run harness:context -- landing
+npm run harness:context -- booking-flow
+npm run harness:context -- patterns
+npm run harness:context -- examples
+```
+
+`node engine/cli.mjs context <topic>` is the same command. `examples good` and `examples bad` print one side of the fixture pair.
+
+## Run Gate 1
+
+```bash
+npm run harness:check
+```
+
+Gate 1 exits non-zero on any error. Each error prints a rule id, file, line, message, and `fixHint`.
+
+A full run writes:
+
+- `harness-report/report.md` and `harness-report/report.json`
+- `harness-report/screenshots/<route>-<viewport>.png` for every preview route at 375, 768, and 1440
+
+What it checks:
+
+- `engine/banned.json` regex rules (raw hex, arbitrary Tailwind values, glass, gradients, heavy shadows, oversized radii) and the `Card Card` AST rule
+- The active pack `forbidden.json`: components that are not exported, forbidden prop combinations, and Gate 1 glossary terms
+- `tsc --noEmit`
+- Playwright against `pack.json` `preview`: one primary action, axe-core (WCAG 2.1 A/AA), no horizontal overflow, 44px tap targets, and screenshots
+
+`npm test` proves the checker fails those rules on purpose, including `packs/sample/examples/bad/BookingForm.tsx`. Ambiguous glossary words (`room`, `order`, `admin`, `delete`, `remove`) are Gate 2 and must not fail Gate 1.
+
+`npm run harness:review` and `npm run harness:learn` are Milestone 3 stubs. They print help and do not change rules.
+
+## Swap in a private pack
+
+1. Copy `packs/sample` to `packs/<your-product>`.
+2. Replace `tokens.json`, `rules.md`, `ux.md`, `brief.md`, `forbidden.json`, `DESIGN.md`, templates, and examples with your own. Keep Gate 1 glossary terms unambiguous. Leave code-shaped words (`order`, `remove`, `delete`) for human review.
+3. Point `harness.config.json` at the new directory:
+
+```json
+{
+  "pack": "./packs/<your-product>",
+  "scan": ["src", "index.html"]
+}
+```
+
+4. Rebuild `src/` against `npm run harness:context -- design`. Tailwind reads the active `tokens.json` through `engine/theme.mjs`, so `bg-surface`, `text-ink`, `font-display`, and `min-h-tap` follow that file.
+5. Run `npm run harness:check`.
+
+`engine/` should still contain no product name, palette, or organization. If a rule is true for every pack, put it in `engine/banned.json`. If it is true for one product, put it in the pack.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Vite dev server on port 4173 |
+| `npm run build` | `tsc --noEmit` and a production bundle |
+| `npm test` | Checker fixtures, including known failures |
+| `npm run harness:context -- <topic>` | Print one pack doc |
+| `npm run harness:check` | Gate 1 |
+| `npm run harness:review` | Milestone 3 stub |
+| `npm run harness:learn` | Milestone 3 stub |
+
+## Continuous integration
+
+`.github/workflows/harness.yml` installs dependencies, runs `npm test`, `npm run build`, and `npm run harness:check` on pull requests. It uploads `harness-report/` (including screenshots) as an artifact and posts the pass/fail summary table on the PR.
+
+The browser step needs Chromium: `npx playwright install chromium`.
+
+## Layout
+
+```
+engine/                 shareable checker, CLI, and token-to-Tailwind theme
+packs/sample/           swappable Fieldhouse sample pack
+src/                    sample React app
+harness.config.json     which pack is active, and which files Gate 1 scans
+harness-report/         generated by harness:check (gitignored)
+```

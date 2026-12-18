@@ -1,0 +1,60 @@
+{
+  "name": "fieldhouse-sample",
+  "displayName": "Fieldhouse (Sample Booking App)",
+  "version": "1.0.0",
+  "description": "Generic public sample pack for y-design-harness. Models a small independent daylight-studio booking app.",
+  "stack": {
+    "framework": "react",
+    "language": "typescript",
+    "styling": "tailwindcss",
+    "bundler": "vite"
+  },
+  "owner": "@design-owner",
+  "paths": {
+    "designIndex": "./DESIGN.md",
+    "rules": "./rules.md",
+    "tokens": "./tokens.json",
+    "forbidden": "./forbidden.json",
+    "ux": "./ux.md",
+    "brief": "./brief.md",
+    "templates": "./templates",
+    "patterns": "./patterns",
+    "examples": "./examples",
+    "components": "src/components"
+  },
+  "preview": {
+    "command": "npm run dev -- --port 4173",
+    "url": "http://localhost:4173",
+    "viewports": [
+      375,
+      768,
+      1440
+    ],
+    "stateRoutes": [
+      {
+        "name": "landing",
+        "path": "/"
+      },
+      {
+        "name": "booking-default",
+        "path": "/book"
+      },
+      {
+        "name": "booking-loading",
+        "path": "/book?state=loading"
+      },
+      {
+        "name": "booking-empty",
+        "path": "/book?state=empty"
+      },
+      {
+        "name": "booking-error",
+        "path": "/book?state=error"
+      },
+      {
+        "name": "booking-success",
+        "path": "/book?state=success"
+      }
+    ]
+  }
+}

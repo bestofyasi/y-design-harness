@@ -1,0 +1,73 @@
+{
+  "$schema": "./schemas/banned.schema.json",
+  "version": "1.0.0",
+  "scope": "engine",
+  "description": "Generic anti-AI-slop visual and structural rules enforced across all packs.",
+  "rules": [
+    {
+      "id": "no-raw-hex",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "(?:bg|text|border|fill|stroke)-\\[#[0-9a-fA-F]{3,8}\\]|style=\\{\\{[^}]*#[0-9a-fA-F]{3,8}",
+      "message": "Raw hex colour found. Must use a design token from packs/<name>/tokens.json.",
+      "fixHint": "Replace arbitrary hex values with semantic Tailwind theme tokens (e.g. bg-surface, text-ink, bg-accent)."
+    },
+    {
+      "id": "no-arbitrary-tailwind-values",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "(?:p|px|py|pt|pb|pl|pr|m|mx|my|gap|rounded|text)-\\[[^\\]]+\\]",
+      "message": "Arbitrary Tailwind utility value found.",
+      "fixHint": "Use scale tokens generated from tokens.json instead of bracketed arbitrary values."
+    },
+    {
+      "id": "no-glassmorphism",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "backdrop-blur(?:-[a-z0-9]+)?",
+      "message": "Glassmorphism / backdrop blur is banned by default.",
+      "fixHint": "Use a solid token surface (bg-surface or bg-canvas) with a 1px token border (border-subtle)."
+    },
+    {
+      "id": "no-decorative-gradients",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "bg-gradient-to-[a-z]+|linear-gradient\\(|radial-gradient\\(",
+      "message": "Decorative gradient found.",
+      "fixHint": "Use flat semantic surface tokens from tokens.json unless a pack exception explicitly permits a subtle scrim."
+    },
+    {
+      "id": "no-heavy-shadows",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "shadow-(?:xl|2xl|inner)",
+      "message": "Heavy drop shadow found.",
+      "fixHint": "Use a 1px border (border-subtle) or at most shadow-sm for floating popovers."
+    },
+    {
+      "id": "no-huge-card-radius",
+      "severity": "error",
+      "patternType": "regex",
+      "pattern": "rounded-(?:2xl|3xl)",
+      "message": "Oversized card border-radius found.",
+      "fixHint": "Use rounded-sm (4px) or rounded-md (8px) from tokens.json. Reserve rounded-full for small status dots or avatars."
+    },
+    {
+      "id": "no-nested-cards",
+      "severity": "error",
+      "patternType": "ast",
+      "selector": "Card Card",
+      "message": "Card nested inside another Card.",
+      "fixHint": "Flatten the hierarchy: use spacing, dividers, or a subtle background band instead of cards inside cards."
+    },
+    {
+      "id": "max-one-primary-cta-per-screen",
+      "severity": "error",
+      "patternType": "dom",
+      "selector": "[data-variant='primary'], button.btn-primary",
+      "maxCount": 1,
+      "message": "More than one primary action button rendered on screen.",
+      "fixHint": "Keep one primary action per screen and downgrade secondary actions to variant='secondary' or variant='ghost'."
+    }
+  ]
+}
